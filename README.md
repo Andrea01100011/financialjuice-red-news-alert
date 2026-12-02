@@ -10,7 +10,7 @@ A local Chrome extension that watches **FinancialJuice** and reacts the moment a
 4. Adds a red `!` badge to the extension icon.
 5. Optionally translates the headline into Chinese, keeping the English original underneath.
 
-The interface supports English and Simplified Chinese. It only runs while `https://www.financialjuice.com/home` (or another page on the same domain) is open. By default it makes no network requests; the optional translation sends headlines (and, in whole-page mode, news text) to the selected provider. It never places trades, and settings are stored locally with `chrome.storage`.
+The interface supports English and Simplified Chinese. It works on the new `https://beta.financialjuice.com/` (which ships its own Chinese UI, so the extension leaves native Chinese untouched and skips its duplicate page-translation layer there) as well as the legacy `https://www.financialjuice.com/home`. By default it makes no network requests; the optional translation sends headlines (and, in whole-page mode on the legacy site, news text) to the selected provider. It never places trades, and settings are stored locally with `chrome.storage`.
 
 ## Preview
 
@@ -28,7 +28,7 @@ Requires Chrome/Chromium 109 or newer. Double-click `install.command`, or instal
 2. Enable **Developer mode** in the top-right corner
 3. Click **Load unpacked**
 4. Select the `extension` folder in this repository
-5. Return to FinancialJuice and press `⌘R` to reload the page
+5. Return to FinancialJuice (new site: `beta.financialjuice.com`) and press `⌘R` to reload the page
 6. Optional: pin **FJ Red News Alert** from the extensions menu
 
 The FinancialJuice tab must be reloaded after installing or updating the extension so the content script is injected.
@@ -44,7 +44,7 @@ Click the extension icon in the toolbar:
 - **Keyword filter** — for example `NQ, gold, FOMC, CPI`. Only red headlines containing at least one keyword trigger an alert; leave it blank to alert on every red headline.
 - **Language** — Auto, English, or 简体中文. Auto follows the browser UI language.
 - **Translate to Chinese** — optional. The banner, notification and page label show Chinese with the English original underneath.
-- **Translate the whole page** — shows a Chinese line under every news item, including items that arrive later. The English DOM is kept intact, so red-news detection still works.
+- **Translate the whole page** — shows a Chinese line under every news item, including items that arrive later. The English DOM is kept intact, so red-news detection still works. On the beta site this is skipped automatically because the site already has native Chinese.
 - **Translation engine** — `MyMemory` is free and needs no signup (50k characters/day). `DeepSeek` needs an API key and gives much better financial terminology; the key is stored in `chrome.storage.local` and never synced.
 - **Test translation** — sends one sample headline and reports the provider, latency and exact error, so a silent quota/timeout problem is visible.
 - **Test alert** — triggers a complete alert immediately on the FinancialJuice page, so you can verify sound, notification, and banner.

@@ -42,6 +42,10 @@
     return (item && item.querySelector && item.querySelector('.feedWrap')) || item;
   }
 
+  function isModernItem(item) {
+    return classesOf(item).indexOf('ain-row') !== -1;
+  }
+
   /*
    * FinancialJuice marks breaking headlines with .feedWrap.active (red) and
    * critical ones with .active-critical. The computed background is checked as
@@ -49,6 +53,12 @@
    */
   function isRedItem(item, win) {
     if (!item) return false;
+    // beta.financialjuice.com renders the feed as .ain-row and marks
+    // breaking / level-3 critical stories with extra classes.
+    if (isModernItem(item)) {
+      var rowCls = classesOf(item);
+      return rowCls.indexOf('breaking') !== -1 || rowCls.indexOf('critical') !== -1;
+    }
     var wrap = feedWrap(item);
     var cls = classesOf(wrap);
     if (cls.indexOf('comm-news') !== -1) return false; // blue company news
@@ -64,6 +74,15 @@
 
   function headlineOf(item) {
     if (!item) return '';
+    var modern = item.querySelector && item.querySelector('.ain-headline');
+    if (modern) {
+      var clone = modern.cloneNode(true);
+      Array.prototype.forEach.call(clone.querySelectorAll('.ain-tag'), function (tag) {
+        if (tag.parentNode) tag.parentNode.removeChild(tag);
+      });
+      var modernText = clone.textContent || '';
+      return String(modernText).replace(/\s+/g, ' ').trim();
+    }
     var el = item.querySelector(
       '.headline-title a, .headline-title, .headline-title-nolink, .headline-content'
     );
@@ -73,7 +92,7 @@
 
   function timeOf(item) {
     if (!item) return '';
-    var el = item.querySelector('.time');
+    var el = item.querySelector('.ain-when') || item.querySelector('.time');
     return el ? String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : '';
   }
 
@@ -90,6 +109,7 @@
     parseColor: parseColor,
     isRedColor: isRedColor,
     isRedItem: isRedItem,
+    isModernItem: isModernItem,
     headlineOf: headlineOf,
     timeOf: timeOf,
     itemId: itemId,

@@ -16,7 +16,7 @@ const DEFAULTS = {
 
 const I18N = window.FJI18N;
 const $ = (id) => document.getElementById(id);
-const FJ_PATTERN = /^https?:\/\/(www\.)?financialjuice\.com\//i;
+const FJ_PATTERN = /^https?:\/\/((www|beta)\.)?financialjuice\.com\//i;
 
 let settings = Object.assign({}, DEFAULTS);
 let activeTab = null;
@@ -217,7 +217,7 @@ $('test').addEventListener('click', async () => {
 });
 
 $('open').addEventListener('click', () => {
-  chrome.tabs.create({ url: 'https://www.financialjuice.com/home' });
+  chrome.tabs.create({ url: 'https://beta.financialjuice.com/' });
 });
 
 const TR_ERROR_KEYS = {

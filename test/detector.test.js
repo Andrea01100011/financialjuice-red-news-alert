@@ -60,4 +60,45 @@ assert.strictEqual(D.parseColor('#b80101').r, 184);
 assert.strictEqual(D.parseColor('rgba(184, 1, 1, 0.9)').g, 1);
 assert.strictEqual(D.itemId(new MockItem(99, '', '', '')), '99');
 assert.strictEqual(D.headlineOf(new MockItem(1, '', '', 'Hello  world')), 'Hello world');
+
+// beta.financialjuice.com rows
+class MockBetaRow {
+  constructor(cls, headline, time) {
+    this.className = cls;
+    this.headline = headline;
+    this.time = time || '14:32';
+  }
+  getAttribute(name) { return name === 'class' ? this.className : null; }
+  querySelector(sel) {
+    if (sel === '.ain-headline') {
+      return {
+        cloneNode: () => ({
+          querySelectorAll: () => [{ parentNode: { removeChild() {} } }],
+          textContent: this.headline
+        })
+      };
+    }
+    if (sel === '.ain-when') return { innerText: this.time };
+    return null;
+  }
+  get innerText() { return this.headline; }
+}
+
+const betaCases = [
+  ['beta breaking', new MockBetaRow('ain-row breaking', 'CPI comes in hot'), true],
+  ['beta critical', new MockBetaRow('ain-row critical bar-neg', 'Fed emergency statement'), true],
+  ['beta normal', new MockBetaRow('ain-row', 'Normal story'), false],
+  ['beta breaking + fresh', new MockBetaRow('ain-row breaking fresh bar-pos', 'NFP miss'), true]
+];
+for (const [name, item, expected] of betaCases) {
+  const actual = D.isRedItem(item, win);
+  assert.strictEqual(actual, expected, `${name}: expected ${expected}, got ${actual}`);
+  console.log(`ok  ${name} -> ${actual}`);
+}
+const betaRow = new MockBetaRow('ain-row breaking', 'CPI comes in hot');
+assert.strictEqual(D.headlineOf(betaRow), 'CPI comes in hot');
+assert.strictEqual(D.timeOf(betaRow), '14:32');
+assert.strictEqual(D.itemId(betaRow), 'h:CPI comes in hot');
+console.log('beta row helpers passed');
+
 console.log('all detector tests passed');

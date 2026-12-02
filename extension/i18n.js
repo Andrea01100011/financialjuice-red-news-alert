@@ -9,7 +9,7 @@
     en: {
       extName: 'FJ Red News Alert',
       checking: 'Checking…',
-      openFirst: 'Open financialjuice.com/home first',
+      openFirst: 'Open beta.financialjuice.com first',
       monitoring: 'Monitoring',
       paused: 'Paused',
       scanned: '{n} scanned',
@@ -82,7 +82,7 @@
     zh: {
       extName: 'FJ 红色新闻告警',
       checking: '检查中…',
-      openFirst: '请先打开 financialjuice.com/home',
+      openFirst: '请先打开 beta.financialjuice.com',
       monitoring: '监控中',
       paused: '已暂停',
       scanned: '已扫描 {n} 条',

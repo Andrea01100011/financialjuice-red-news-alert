@@ -103,7 +103,15 @@
   }
 
   function allItems() {
-    return Array.prototype.slice.call(document.querySelectorAll('.headline-item'));
+    return Array.prototype.slice.call(document.querySelectorAll('.headline-item, .ain-row'));
+  }
+
+  function isModernHost() {
+    return /(^|\.)beta\.financialjuice\.com$/i.test(location.hostname);
+  }
+
+  function sourceUrl() {
+    return isModernHost() ? location.origin + '/ainews' : 'https://www.financialjuice.com/home';
   }
 
   function isVisible(el) {
@@ -134,23 +142,23 @@
     mutations.forEach(function (m) {
       if (m.target && m.target.closest && m.target.closest('.fj-page-tr')) return;
       if (m.type === 'attributes') {
-        if (m.target && m.target.closest && m.target.closest('.headline-item')) {
+        if (m.target && m.target.closest && m.target.closest('.headline-item, .ain-row')) {
           relevant = true;
         }
         return;
       }
 
-      if (m.target && m.target.closest && m.target.closest('.headline-item')) {
+      if (m.target && m.target.closest && m.target.closest('.headline-item, .ain-row')) {
         relevant = true;
       }
 
       Array.prototype.forEach.call(m.addedNodes, function (node) {
         if (!node || node.nodeType !== 1) return;
-        if (node.matches && node.matches('.headline-item')) {
+        if (node.matches && node.matches('.headline-item, .ain-row')) {
           addedItems += 1;
           relevant = true;
         } else if (node.querySelectorAll) {
-          var found = node.querySelectorAll('.headline-item');
+          var found = node.querySelectorAll('.headline-item, .ain-row');
           if (found.length) {
             addedItems += found.length;
             relevant = true;
@@ -218,7 +226,7 @@
         id: id,
         headline: headline,
         time: D.timeOf(el),
-        url: 'https://www.financialjuice.com/home',
+        url: sourceUrl(),
         detectedAt: now
       });
     });
@@ -416,7 +424,10 @@
   function applyUiLanguage() {
     if (!shadow) return;
     if (kickerEl) kickerEl.textContent = tr('redNewsKicker');
-    if (linkEl) linkEl.textContent = tr('viewSource');
+    if (linkEl) {
+      linkEl.textContent = tr('viewSource');
+      linkEl.href = sourceUrl();
+    }
     if (closeEl) {
       closeEl.setAttribute('aria-label', tr('close'));
       closeEl.title = tr('close');
@@ -597,6 +608,12 @@
   }
 
   function translateWholePage() {
+    // The beta site already ships first-class Chinese. Adding our own blocks
+    // there would duplicate every headline, so leave the native UI alone.
+    if (isModernHost()) {
+      clearPageTranslations();
+      return;
+    }
     if (!settings.pageTranslate) {
       clearPageTranslations();
       return;
@@ -635,7 +652,7 @@
   // Clicking an item adds .active on the site; that is selection, not news.
   document.addEventListener('click', function (event) {
     var item = event.target && event.target.closest
-      ? event.target.closest('.headline-item')
+      ? event.target.closest('.headline-item, .ain-row')
       : null;
     if (!item) return;
     var id = D.itemId(item);
@@ -663,7 +680,7 @@
           alerts: alertCount,
           seen: seen.size,
           items: allItems().length,
-          feed: Boolean(document.querySelector('#mainFeed')),
+          feed: Boolean(document.querySelector('#mainFeed') || document.querySelector('.ain-row')),
           lastAlert: lastAlert,
           url: location.href
         });
@@ -674,7 +691,7 @@
           id: 'test-' + Date.now(),
           headline: tr('testHeadline'),
           time: new Date().toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en-US', { hour12: false }),
-          url: 'https://www.financialjuice.com/home',
+          url: sourceUrl(),
           detectedAt: Date.now()
         };
         enqueue(alert);

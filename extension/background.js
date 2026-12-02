@@ -20,7 +20,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const ICON = 'icons/icon128.png';
-const FJ_URL = 'https://www.financialjuice.com/home';
+const FJ_URL = 'https://beta.financialjuice.com/';
 const CACHE_LIMIT = 600;
 const translationCache = new Map();
 let cacheLoaded = false;
@@ -335,7 +335,8 @@ chrome.notifications.onClicked.addListener(async (notificationId) => {
   } catch (err) { /* ignore */ }
   try {
     const tabs = await chrome.tabs.query({
-      url: ['https://www.financialjuice.com/*', 'https://financialjuice.com/*']
+      url: ['https://beta.financialjuice.com/*',
+        'https://www.financialjuice.com/*', 'https://financialjuice.com/*']
     });
     if (tabs.length) {
       await chrome.tabs.update(tabs[0].id, { active: true });
